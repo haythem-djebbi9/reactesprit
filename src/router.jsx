@@ -1,30 +1,19 @@
 import { createBrowserRouter } from "react-router-dom";
-import { lazy } from "react";
 import RootLayout from "./Components/RootLayout";
-
-// Lazy loading CORRECT
-const Events = lazy(() => import("./Components/Events.jsx"));
-const EventDetails = lazy(() => import("./Components/EventDetails.jsx"));
-const NotFound = lazy(() => import("./Components/NotFound.jsx"));
+import Events from "./Components/Events";
+import EventDetails from "./Components/EventDetails";
+import AddEvent from "./Components/AddEvent";
+import UpdateEvent from "./Components/UpdateEvent";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <RootLayout />,
-    errorElement: <h2>Something went wrong</h2>,
     children: [
-      {
-        index: true,
-        element: <Events />,
-      },
-      {
-        path: "event/:name",
-        element: <EventDetails />,
-      },
-      {
-        path: "*",
-        element: <NotFound />,
-      },
+      { index: true, element: <Events /> },
+      { path: "event/:id", element: <EventDetails /> },
+      { path: "add", element: <AddEvent /> },
+      { path: "update/:id", element: <UpdateEvent /> }
     ],
   },
 ]);

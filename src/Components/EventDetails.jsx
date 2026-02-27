@@ -1,24 +1,31 @@
+import React, { useEffect, useState } from "react";
+import { getallEvents } from "../service/api";
 import { useParams } from "react-router-dom";
-import data from "../events.json";
 
 function EventDetails() {
-  const { name } = useParams();
+  const { id } = useParams();
+  const [event, setEvent] = useState(null);
 
-  const event = data.find(
-    (e) => e.name === name
-  );
+  useEffect(() => {
+    loadEvent();
+  }, []);
 
-  if (!event) {
-    return <h2>Event not found</h2>;
-  }
+  const loadEvent = async () => {
+    try {
+      const result = await getallEvents(id);
+      setEvent(result.data);
+    } catch {
+      setEvent(null);
+    }
+  };
+
+  if (!event) return <h3>Event does not exist</h3>;
 
   return (
     <div>
-      <h2>{event.name}</h2>
-      <p>{event.description}</p>
-      <p>Price: {event.price} TND</p>
-      <p>Tickets: {event.nbTickets}</p>
-      <p>Participants: {event.nbParticipants}</p>
+      <h2>{event.title}</h2>
+      <p>Date: {event.date}</p>
+      <p>Location: {event.location}</p>
     </div>
   );
 }

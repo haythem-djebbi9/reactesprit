@@ -1,78 +1,41 @@
-import React, { useState, useEffect } from "react";
-import { Row, Alert } from "react-bootstrap";
-import Event from "./Event";
-import data from "../events.json";
+import React, { useEffect, useState } from "react";
+import { getallEvents, deleteEvent } from "../service/api";
+import { Link } from "react-router-dom";
+import { Row } from "react-bootstrap";
+import EventCard from "./EventCard";
 
-function Events() {
+export default function Events() {
+  const [events, setEvents] = useState([]);
 
-  const [events, setEvents] = useState(data);
-  const [message, setMessage] = useState("");
-  const [showWelcome, setShowWelcome] = useState(false);
-
-  // 🟢 Cycle de vie (componentDidMount)
-  useEffect(() => {
-    console.log("Component Mounted");
-
-    setShowWelcome(true);
-
-    setTimeout(() => {
-      setShowWelcome(false);
-    }, 3000);
-  }, []);
-
-  // 🔵 Fonction buy
-  const buy = (index) => {
-    const updatedEvents = [...events];
-
-    if (updatedEvents[index].nbTickets > 0) {
-      updatedEvents[index].nbTickets--;
-      updatedEvents[index].nbParticipants++;
-      setEvents(updatedEvents);
-
-      setMessage("You have booked an event");
-
-      setTimeout(() => {
-        setMessage("");
-      }, 2000);
+  const loadEvents = async () => {
+    try {
+      const res = await getallEvents();
+      setEvents(res.data);
+    } catch (e) {
+      console.log("API ERROR:", e?.response?.status, e?.message);
+      setEvents([]);
     }
   };
 
-  // 🔴 Fonction Like / Dislike
-  const toggleLike = (index) => {
-    const updatedEvents = [...events];
-    updatedEvents[index].like =
-      !updatedEvents[index].like;
+  useEffect(() => {
+    loadEvents();
+  }, []);
 
-    setEvents(updatedEvents);
+  const handleDelete = async (id) => {
+    await deleteEvent(id);
+    loadEvents();
   };
 
   return (
-    <div className="container mt-4">
+    <div>
+      <h2>Events List</h2>
+      <Link to="/add">Add Event</Link>
 
-      {showWelcome && (
-        <Alert variant="success">
-          Welcome to ESPRIT Events Platform 🎉
-        </Alert>
-      )}
-
-      {message && (
-        <Alert variant="info">
-          {message}
-        </Alert>
-      )}
-
-      <Row>
-        {events.map((event, index) => (
-          <Event
-            key={index}
-            event={event}
-            buy={() => buy(index)}
-            toggleLike={() => toggleLike(index)}
-          />
+      <Row className="mt-3">
+        {events.map((e) => (
+          <EventCard key={e.id} event={e} onDelete={handleDelete} />
         ))}
       </Row>
     </div>
   );
 }
-
-export default Events;
